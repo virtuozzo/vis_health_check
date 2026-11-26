@@ -35,7 +35,7 @@ class InterfacesExporter(CSVExporter):
                 iface.get("state"),
                 network,
                 iface.get("mtu"),
-                iface.get("speeds",{}).get("current"),
+                (iface.get("speeds") or {}).get("current"),
                 iface.get("gw4"),
             ])
 

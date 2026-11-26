@@ -185,7 +185,23 @@ class ComputeClusterParams(BaseCheck):
             if cpu_model:
                 result.append(f"CPU model set: {cpu_model}")
             else:
-                result.append("Compute cluster CPU model is not set")
+                compute_nodes = (
+                    compute.get("capabilities", {})
+                    .get("compute_nodes", {})
+                )
+                node_cpu_models = {
+                    node: tuple(sorted(node_info.get("cpu_models", [])))
+                    for node, node_info in compute_nodes.items()
+                }
+                unique_cpu_models = set(node_cpu_models.values())
+
+                if len(unique_cpu_models) > 1:
+                    result.append(
+                        "Compute cluster CPU model is not set and node CPU models "
+                        f"are not aligned: {node_cpu_models}"
+                    )
+                else:
+                    result.append("Compute cluster CPU model is not set")
                 return CheckResult(self.name, "WARN", result)
             return CheckResult(self.name, "OK", result)
 
