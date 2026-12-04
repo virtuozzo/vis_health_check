@@ -148,7 +148,7 @@ Directory: exports
 | license.csv                  | LicenseExporter                | Information about installed license key                             |
 | external_storage.csv         | ExternalStorageExporter        | External storage volume driver and status                           |
 | hardware.csv                 | HardwareExporter               | Information about servers, RAM and CPUs                             | 
-| infranets.csv                | InfraNetworksExporter          | Infrastructructure networks                                         |
+| infranets.csv                | InfraNetworksExporter          | Infrastructucture networks                                         |
 | compute_nodes.csv            | ComputeNodeExporter            | List of compute nodes with roles                                    |
 | cluster_overview.json        | ClusterOverviewExporter        | Cluster general Overview                                            |
 | vstorage_get-event.txt       | VstorageGetEvent               | Event log of storage cluster                                        |
