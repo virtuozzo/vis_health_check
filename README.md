@@ -1,5 +1,83 @@
 # Virtuozzo Infrastructure Health Check Tool
+## Overview
 
+The Virtuozzo Infrastructure Health Check Tool is a Python-based utility designed to assess the health, configuration, and operational status of Virtuozzo Infrastructure (V/IS) clusters.
+Virtuozzo Infrastructure is a software-defined infrastructure platform that combines distributed storage, OpenStack-based compute, networking, and infrastructure management services.
+The tool performs a series of automated health checks and collects configuration and diagnostic information for further analysis. It supports both full infrastructure deployments with Compute services and storage-only deployments.
+
+## Purpose
+
+The primary purpose of the tool is to simplify and standardize the health assessment of Virtuozzo Infrastructure clusters, identify known configuration and operational issues, and facilitate further investigation.
+Typical use cases include:
+
+- Post-deployment validation and cluster acceptance.
+- Periodic infrastructure health assessments.
+- Verification of cluster configuration against recommended practices.
+- Identification of potential reliability, availability, and performance issues.
+- Pre-upgrade and post-upgrade health assessments.
+- Collection of configuration and diagnostic information for troubleshooting.
+- Technical assessments performed by customers, partners, and Virtuozzo technical teams.
+
+## Key Features
+
+Automated health checks across cluster nodes.
+- Infrastructure and management services validation.
+- Distributed storage health and configuration assessment.
+- OpenStack Compute, Block Storage, and Networking service checks.
+- RabbitMQ cluster and queue health checks.
+- Network configuration and bonding assessment.
+- Hardware inventory and disk configuration collection.
+- Software version and update status verification.
+- Diagnostic data export in CSV, JSON, and plain-text formats.
+- Support for infrastructure deployments without the Compute module.
+- Ability to execute individual checks and exporters.
+
+## Health Check Results
+
+Each health check returns one of the following statuses:
+
+| Status | Description                                                                                                |
+|--------|------------------------------------------------------------------------------------------------------------|
+| OK     | No issues were identified by the check. Additional informational details may be provided.                  |
+| WARN   | A potential issue, non-recommended configuration, or condition requiring attention was identified.         |
+| FAIL   | A health or configuration issue requiring investigation or corrective action was identified.               |
+| ERROR  | The check could not be completed successfully due to an execution, connectivity, or data collection error. |
+
+All WARN and FAIL results should be reviewed. Some findings can be addressed through straightforward configuration changes, while others may require additional investigation.
+If a check returns ERROR, it is recommended to repeat the check with debug logging enabled and review the generated log file.
+
+## Quick Start
+The tool should be executed on the primary management node of a Virtuozzo Infrastructure cluster as the root user.
+
+### Standard deployment
+
+For a cluster with the Compute module enabled, ensure that the following files are available:
+
+- /etc/kolla/admin-openrc.sh — authentication credentials.
+- /etc/kolla/id_rsa — SSH private key used to access cluster nodes.
+
+Clone the repository:
+```
+git clone https://github.com/virtuozzo/vis_health_check.git
+cd vis_health_check
+```
+Execute the health check:
+```
+python3 main.py
+```
+By default, the tool executes all applicable health checks and collects diagnostic information in the exports directory.
+
+## Providing Results for Review
+
+When submitting health check results for further investigation, provide:
+
+- Health check console output.
+- The check.log file.
+- The contents of the exports directory.
+
+Review the collected information before sharing it externally, as it may contain infrastructure configuration, internal IP addresses, hostnames, hardware identifiers, and other environment-specific information.
+
+## Help
 ```
 
 usage: main.py [-h] [-c CHECK] [-l] [-n] [--listexports] [-e EXPORT] [--debug] [--nocompute] [--ssh-key SSH_KEY]
@@ -23,10 +101,10 @@ optional arguments:
 ```
 
 
-# Checks
+## Checks
 | Check                                                                           | Expectations                                                                                                         |
 |---------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
-| time_sync                                                                       | All nodes in the cluster should be configured in ETC/UTC time zone and synchronized with NTP servers                 |
+| time_sync                                                                       | All nodes in the cluster should be configured in Etc/UTC time zone and synchronized with NTP servers                 |
 | license, access_to_ka                                                           | License status, connectivity to license server                                                                       |
 | infra_nodes, compute_nodes, compute_status                                      | All storage & Compute nodes are in Healthy status                                                                    |
 | ha_state                                                                        | 5 out of 5 nodes are added to the management HA configuration as recommended                                         |
@@ -35,7 +113,7 @@ optional arguments:
 | tier_free_space                                                                 | The cluster should have less than 85% storage consumption. Storage failure domains quantity.                         |
 | storage_cluster_status                                                          | Storage Cluster Status                                                                                               |
 | mds_health                                                                      | MDS CPU and disk Usage : There’s no high CPU or disk usage, and cluster should have 5 MDS                            |
-| io_queue_depth                                                                  | IOQDEPTH : There are no present high levels of I/O queue depth                                                       |
+| io_queue_depth                                                                  | IOQDEPTH : No excessively high I/O queue depths are detected                                                       |
 | chunk_server_errors                                                             | Chunk Server Error: There are no recent errors (events and LAST)                                                     |
 | replica_one_files                                                               | No unique chunks                                                                                                     |
 | gateways                                                                        | Gateway is consistent across all nodes                                                                               |
@@ -48,13 +126,13 @@ optional arguments:
 | disk_health                                                                     | Storage disks health and status                                                                                      |
 | nodes_storage_services                                                          | Storage services check                                                                                               |
 | compute_cluster_params                                                          | Show cluster addons and parameters                                                                                   |
-| yum_repos_check                                                                 | Show if hci yum repositores are enabled and no external are configured                                               |
-| rabbitmq_cluster                                                                | Check RabbitMQ cluster status and alingment on management nodes                                                      |
+| yum_repos_check                                                                 | Show if hci yum repositories are enabled and no external are configured                                              |
+| rabbitmq_cluster                                                                | Check RabbitMQ cluster status and alignment on management nodes                                                      |
 | rabbitmq_queues                                                                 | Check RabbitMQ queues status and statistics                                                                          |
 | backendinit_check                                                               | Not initialized backends in cluster                                                                                  |
 | agent_registration_check                                                        | Agent registration is not finished                                                                                   | 
 | software_update_state                                                           | Versions from software-updates status                                                                                |
-# Exports
+## Exports
 
 Directory: exports
 
@@ -70,7 +148,7 @@ Directory: exports
 | license.csv                  | LicenseExporter                | Information about installed license key                             |
 | external_storage.csv         | ExternalStorageExporter        | External storage volume driver and status                           |
 | hardware.csv                 | HardwareExporter               | Information about servers, RAM and CPUs                             | 
-| infranets.csv                | InfraNetworksExporter          | Infrastructructure Networks                                         |
+| infranets.csv                | InfraNetworksExporter          | Infrastructructure networks                                         |
 | compute_nodes.csv            | ComputeNodeExporter            | List of compute nodes with roles                                    |
 | cluster_overview.json        | ClusterOverviewExporter        | Cluster general Overview                                            |
 | vstorage_get-event.txt       | VstorageGetEvent               | Event log of storage cluster                                        |
