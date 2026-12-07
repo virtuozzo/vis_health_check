@@ -48,6 +48,78 @@ class StorageClusterStatusCheck(BaseCheck):
 
         return CheckResult(self.name, "OK", details)
 
+
+class StoragePolicyCheck(BaseCheck):
+    name = "storage_policy"
+
+    def __init__(self, vinfra, ctx=None):
+        super().__init__(ctx)
+        self.vinfra = vinfra
+
+    def run(self):
+        self.logger.info("Checking cluster storage policies")
+
+        details = []
+        noredundancy = []
+        invalid = []
+
+        try:
+            policies = self.vinfra.run(
+                "cluster",
+                "storage-policy",
+                "list",
+            )
+
+            for policy in policies:
+                if policy.get('locality', 'shared') == 'local' or policy.get('tier') is None:
+                    continue
+                name = policy.get('name') or '<unnamed>'
+                redundancy = policy.get('redundancy') or {}
+                params = redundancy.get('params') or {}
+                redundancy_type = redundancy.get('type')
+
+                if redundancy_type == 'encoding':
+                    if params.get('N') == 0:
+                        noredundancy.append(name)
+                    elif params.get('N') == 1:
+                        details.append(f"{name}: Erasure coding with parity 1")
+                    elif params.get('N') is None:
+                        invalid.append(name)
+                elif redundancy_type == 'replicas':
+                    if params.get('norm') == 1:
+                        noredundancy.append(name)
+                    elif params.get('norm') == 2:
+                        details.append(f"{name}: Replica 2")
+                    elif params.get('norm') is None:
+                        invalid.append(name)
+                else:
+                    invalid.append(name)
+
+
+        except Exception as exc:
+            return CheckResult(
+                self.name,
+                "ERROR",
+                [f"Failed to collect storage cluster storage policies: {exc}"],
+            )
+
+        if not policies:
+            details.append(f"Failed to fetch storage policies")
+            return CheckResult(self.name, "FAIL", details)
+        if noredundancy:
+            details.insert(0,f"Storage policies without redundancy :{', '.join(noredundancy)} ")
+            return CheckResult(self.name, "FAIL", details)
+        if invalid:
+            details.append(
+                f"Storage policies with invalid redundancy configuration: {', '.join(invalid)}"
+            )
+            return CheckResult(self.name, "WARN", details)
+        if details:
+            return CheckResult(self.name, "WARN", details)
+
+        return CheckResult(self.name, "OK", details)
+
+
 class TierFreeSpaceCheck(BaseCheck):
     name = "tier_free_space"
     WARN_THRESHOLD = 15.0

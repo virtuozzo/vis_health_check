@@ -50,6 +50,7 @@ from check.storage import (
     ReplicaOneFilesCheck,
     StorageClusterStatusCheck,
     TierFreeSpaceCheck,
+    StoragePolicyCheck,
 )
 from context import HealthCheckContext
 from exporter.cluster import AlertsExporter, ClusterOverviewExporter, HAExporter
@@ -101,6 +102,7 @@ COMPUTE_CHECKS = {
     "ComputeClusterParams",
     "RabbitmqClusterCheck",
     "RabbitmqQueueCheck",
+    "StoragePolicyCheck",
 }
 
 COMPUTE_EXPORTERS = {
@@ -231,6 +233,7 @@ def available_checks():
         "BackendInitCheck",
         "AgentRegistrationCheck",
         "SoftwareUpdateCheck",
+        "StoragePolicyCheck",
     ]
 
 
@@ -304,7 +307,8 @@ def build_checks(cluster_ctx, runtime_ctx):
         "RabbitmqQueueCheck": RabbitmqQueueCheck(runtime_ctx),
         "BackendInitCheck": BackendInitCheck(hosts, runtime_ctx),
         "AgentRegistrationCheck": AgentRegistrationCheck(hosts, runtime_ctx),
-        "SoftwareUpdateCheck": SoftwareUpdateCheck(vinfra, runtime_ctx)
+        "SoftwareUpdateCheck": SoftwareUpdateCheck(vinfra, runtime_ctx),
+        "StoragePolicyCheck": StoragePolicyCheck(vinfra, runtime_ctx),
 
     }
 
