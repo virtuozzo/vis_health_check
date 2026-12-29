@@ -1,4 +1,4 @@
-from .base import CSVExporter, TextExporter
+from .base import CSVExporter, TextExporter, JSONExporter
 from utils import run_ssh_command, run_cmd
 import logging
 import json
@@ -361,3 +361,16 @@ class VstorageConfig(TextExporter):
     def collect(self):
         lines = run_cmd(["vstorage", "-c", self.cluster_name, "get-config"])
         self.write(lines)
+
+class ShamanExporter(JSONExporter):
+    filename = "shaman.json"
+
+    def __init__(self, export_dir, ctx=None):
+        super().__init__(export_dir, ctx)
+
+    def collect(self):
+        logger.info("Collecting shaman data")
+
+        data = run_cmd(["shaman", "stat", "-j"], parsejson=True)
+
+        self.write(data)

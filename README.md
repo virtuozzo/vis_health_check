@@ -113,7 +113,7 @@ optional arguments:
 | tier_free_space                                                                 | The cluster should have less than 85% storage consumption. Storage failure domains quantity.                         |
 | storage_cluster_status                                                          | Storage Cluster Status                                                                                               |
 | mds_health                                                                      | MDS CPU and disk Usage : There’s no high CPU or disk usage, and cluster should have 5 MDS                            |
-| io_queue_depth                                                                  | IOQDEPTH : No excessively high I/O queue depths are detected                                                       |
+| io_queue_depth                                                                  | IOQDEPTH : No excessively high I/O queue depths are detected                                                         |
 | chunk_server_errors                                                             | Chunk Server Error: There are no recent errors (events and LAST)                                                     |
 | replica_one_files                                                               | No unique chunks                                                                                                     |
 | gateways                                                                        | Gateway is consistent across all nodes                                                                               |
@@ -132,6 +132,7 @@ optional arguments:
 | backendinit_check                                                               | Not initialized backends in cluster                                                                                  |
 | agent_registration_check                                                        | Agent registration is not finished                                                                                   | 
 | software_update_state                                                           | Versions from software-updates status                                                                                |
+| storage_policy                                                                  | Storage policies without or with minimal redundancy settings                                                         | 
 ## Exports
 
 Directory: exports
@@ -148,7 +149,7 @@ Directory: exports
 | license.csv                  | LicenseExporter                | Information about installed license key                             |
 | external_storage.csv         | ExternalStorageExporter        | External storage volume driver and status                           |
 | hardware.csv                 | HardwareExporter               | Information about servers, RAM and CPUs                             | 
-| infranets.csv                | InfraNetworksExporter          | Infrastructucture networks                                         |
+| infranets.csv                | InfraNetworksExporter          | Infrastructucture networks                                          |
 | compute_nodes.csv            | ComputeNodeExporter            | List of compute nodes with roles                                    |
 | cluster_overview.json        | ClusterOverviewExporter        | Cluster general Overview                                            |
 | vstorage_get-event.txt       | VstorageGetEvent               | Event log of storage cluster                                        |
@@ -159,3 +160,4 @@ Directory: exports
 | bonds.csv                    | NetworkBondExporter            | Information about bonds                                             |
 | ethernets.csv                | EthernetsExporter              | Ethernet hardware information                                       |
 | storage_hardware.json        | StorageHardwareExporter        | Storage subsystem                                                   |
+| shaman.json                  | ShamanExporter                 | Information about HA daemon                                         |

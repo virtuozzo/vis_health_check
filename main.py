@@ -78,6 +78,7 @@ from exporter.storage import (
     ExternalStorageExporter,
     VstorageStat,
     VstorageConfig,
+    ShamanExporter,
 )
 #from exporter.versions import (
 #    VersionsExporter,
@@ -260,6 +261,7 @@ def available_exporters():
         "EthernetsExporter",
         "StorageHardwareExporter",
         "VstorageConfig",
+        "ShamanExporter",
     ]
 
 
@@ -344,6 +346,7 @@ def build_exporters(cluster_ctx, runtime_ctx):
         "ComputeStatExporter": ComputeStatExporter(vinfra, export_dir, runtime_ctx),
         "EthernetsExporter": EthernetsExporter(hosts, export_dir, runtime_ctx),
         "StorageHardwareExporter": StorageHardwareExporter(hosts, export_dir, runtime_ctx),
+        "ShamanExporter": ShamanExporter(export_dir, runtime_ctx),
     }
 
 
